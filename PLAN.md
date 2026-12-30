@@ -6,7 +6,7 @@ Build a focused management system for a small independent vehicle repair shop. S
 
 ## Phases
 
-### Phase 0 — Foundation (in progress)
+### Phase 0 — Foundation (complete)
 
 - [x] Create the repository structure and project documentation
 - [x] Add a runnable Spring Boot backend and health endpoint
@@ -15,12 +15,12 @@ Build a focused management system for a small independent vehicle repair shop. S
 
 **Done when:** the backend starts locally, the health endpoint responds, and CI runs the backend checks.
 
-### Phase 1 — Customers and vehicles
+### Phase 1 — Customers and vehicles (complete)
 
-- [ ] Define customer and vehicle models and database migrations
-- [ ] Add validated create, read, update, and delete APIs
-- [ ] Search customers and find vehicles by license plate or VIN
-- [ ] Add focused service and API tests
+- [x] Define customer and vehicle models and database migrations
+- [x] Add validated create, read, update, and delete APIs
+- [x] Search customers and find vehicles by license plate or VIN
+- [x] Add focused service and API tests
 
 **Done when:** a shop can reliably find a customer and their vehicle using the API.
 

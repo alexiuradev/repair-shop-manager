@@ -37,6 +37,7 @@ mvn -f backend/pom.xml spring-boot:run
 ```
 
 The API runs at <http://localhost:8080>. Check its status at <http://localhost:8080/api/health>.
+Flyway creates the database tables on startup.
 
 Run backend checks:
 
@@ -52,4 +53,39 @@ See [PLAN.md](PLAN.md) for the phases, goals, and completion criteria.
 
 ## Project status
 
-**Phase 0 — Foundation:** Spring Boot API scaffold, PostgreSQL for local development, health endpoint, and CI workflow.
+**Phase 1 — Customers and vehicles:** CRUD APIs, search, validation, uniqueness checks, and database migrations.
+
+## Customer and vehicle API
+
+Customer and vehicle list endpoints return paginated results (`page`, `size`, and `sort` query parameters; maximum page size is 100).
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/customers` | Create a customer |
+| `GET` | `/api/customers?search=...` | List or search by name, email, or phone |
+| `GET` | `/api/customers/{id}` | Get a customer |
+| `PUT` | `/api/customers/{id}` | Replace a customer's details |
+| `DELETE` | `/api/customers/{id}` | Delete a customer with no registered vehicles |
+| `POST` | `/api/vehicles` | Register a vehicle for a customer |
+| `GET` | `/api/vehicles?search=...&customerId=...` | List or search by license plate or VIN; optionally filter by customer |
+| `GET` | `/api/vehicles/{id}` | Get a vehicle |
+| `PUT` | `/api/vehicles/{id}` | Replace a vehicle's details |
+| `DELETE` | `/api/vehicles/{id}` | Delete a vehicle |
+
+Vehicle registration is unique per plate region; a VIN, when supplied, must be 17 valid characters and unique. Deleting a customer who still has vehicles returns `409 Conflict`. Invalid requests return `400 Bad Request`; missing resources return `404 Not Found`.
+
+Create a customer:
+
+```bash
+curl -i -X POST http://localhost:8080/api/customers \
+  -H 'Content-Type: application/json' \
+  -d '{"fullName":"Jamie Lee","email":"jamie@example.com","phone":"555-0101"}'
+```
+
+Register a vehicle using the customer ID from the response:
+
+```bash
+curl -i -X POST http://localhost:8080/api/vehicles \
+  -H 'Content-Type: application/json' \
+  -d '{"customerId":1,"vin":"1HGCM82633A004352","licensePlate":"ABC123","plateRegion":"California","make":"Honda","model":"Accord","modelYear":2003}'
+```
