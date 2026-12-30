@@ -51,8 +51,9 @@ public class RepairJobController {
             @RequestParam(required = false) RepairJobStatus status,
             @RequestParam(required = false) Long customerId,
             @RequestParam(required = false) Long vehicleId,
+            @RequestParam(required = false) String search,
             @PageableDefault(sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
-        return PageResponse.from(repairJobService.search(status, customerId, vehicleId, pageable));
+        return PageResponse.from(repairJobService.search(status, customerId, vehicleId, search, pageable));
     }
 
     @GetMapping("/{jobId}")

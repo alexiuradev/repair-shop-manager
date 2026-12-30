@@ -153,6 +153,7 @@ class CustomerVehicleApiIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.vin").value("1HGCM82633A004352"))
                 .andExpect(jsonPath("$.licensePlate").value("ABC123"))
+                .andExpect(jsonPath("$.customerName").value("Jamie Lee"))
                 .andExpect(jsonPath("$.customerId").value(customerId))
                 .andReturn()
                 .getResponse()

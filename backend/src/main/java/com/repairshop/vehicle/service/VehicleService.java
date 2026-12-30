@@ -134,6 +134,7 @@ public class VehicleService {
         return new VehicleResponse(
                 vehicle.getId(),
                 vehicle.getCustomer().getId(),
+                vehicle.getCustomer().getFullName(),
                 vehicle.getVin(),
                 vehicle.getLicensePlate(),
                 vehicle.getPlateRegion(),

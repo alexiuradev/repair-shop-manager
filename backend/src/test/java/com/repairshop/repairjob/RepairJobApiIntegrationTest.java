@@ -73,6 +73,10 @@ class RepairJobApiIntegrationTest {
                 .getContentAsString();
         long jobId = objectMapper.readTree(jobResponse).get("id").asLong();
 
+        mockMvc.perform(get("/api/repair-jobs").param("search", "Accord"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(jobId));
+
         mockMvc.perform(patch("/api/repair-jobs/{id}/status", jobId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\":\"IN_PROGRESS\"}"))

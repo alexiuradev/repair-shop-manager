@@ -13,12 +13,12 @@ A portfolio project for managing the day-to-day work of an independent vehicle r
 ## Technology
 
 - **Backend:** Java 21, Spring Boot, Spring Data JPA, PostgreSQL, Flyway
-- **Frontend:** React and TypeScript (planned)
+- **Frontend:** React and TypeScript
 - **Mobile:** Flutter (optional later phase)
 - **Local development:** Docker Compose
 - **CI:** GitHub Actions
 
-The first release focuses on the backend and shop workflow. Authentication, customer-facing features, and the Flutter app will be added in later phases.
+The shop dashboard is an internal development preview. Staff sign-in and role protection are not implemented yet, so do not expose the API or dashboard publicly. Customer-facing features and the Flutter app are planned for later phases.
 
 ## Run locally
 
@@ -45,6 +45,25 @@ Run backend checks:
 mvn -f backend/pom.xml verify
 ```
 
+Start the shop dashboard in a separate terminal:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Open <http://localhost:5173>. The Vite development server proxies API requests to `http://localhost:8080`.
+
+Run frontend checks:
+
+```bash
+cd frontend
+npm test
+npm run lint
+npm run build
+```
+
 PostgreSQL development settings can be overridden with `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`. Compose's default credentials are for local development only.
 
 ## Project plan
@@ -53,7 +72,7 @@ See [PLAN.md](PLAN.md) for the phases, goals, and completion criteria.
 
 ## Project status
 
-**Phase 2 — Repair jobs and estimates:** repair workflow, versioned estimates, customer decisions, and API documentation.
+**Phase 3 — Shop dashboard (in progress):** responsive React workspace for repair jobs, customers, and vehicles. Authentication and shop-staff roles remain to be added.
 
 ## Customer and vehicle API
 
@@ -99,7 +118,7 @@ Estimates contain labor and parts line items with quantity and unit price. The A
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | `POST` | `/api/repair-jobs` | Open a job for a customer and their vehicle |
-| `GET` | `/api/repair-jobs?status=...&customerId=...&vehicleId=...` | List and filter jobs |
+| `GET` | `/api/repair-jobs?status=...&customerId=...&vehicleId=...&search=...` | List and filter or search jobs |
 | `GET` | `/api/repair-jobs/{id}` | Get job details |
 | `PUT` | `/api/repair-jobs/{id}/notes` | Update symptoms and diagnostic notes during intake or diagnosis |
 | `PATCH` | `/api/repair-jobs/{id}/status` | Make an allowed staff status transition |

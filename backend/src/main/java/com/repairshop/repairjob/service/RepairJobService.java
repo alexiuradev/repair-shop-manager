@@ -57,14 +57,14 @@ public class RepairJobService {
 
     @Transactional(readOnly = true)
     public Page<RepairJobResponse> search(
-            RepairJobStatus status, Long customerId, Long vehicleId, Pageable pageable) {
+            RepairJobStatus status, Long customerId, Long vehicleId, String search, Pageable pageable) {
         if (customerId != null && !customerRepository.existsById(customerId)) {
             throw new ResourceNotFoundException("Customer " + customerId + " was not found.");
         }
         if (vehicleId != null && !vehicleRepository.existsById(vehicleId)) {
             throw new ResourceNotFoundException("Vehicle " + vehicleId + " was not found.");
         }
-        return repairJobRepository.search(status, customerId, vehicleId, pageable)
+        return repairJobRepository.search(status, customerId, vehicleId, normalizeOptional(search), pageable)
                 .map(RepairJobService::toResponse);
     }
 
@@ -126,7 +126,13 @@ public class RepairJobService {
         return new RepairJobResponse(
                 job.getId(),
                 job.getCustomer().getId(),
+                job.getCustomer().getFullName(),
                 job.getVehicle().getId(),
+                job.getVehicle().getMake(),
+                job.getVehicle().getModel(),
+                job.getVehicle().getModelYear(),
+                job.getVehicle().getLicensePlate(),
+                job.getVehicle().getPlateRegion(),
                 job.getStatus(),
                 job.getReportedSymptoms(),
                 job.getDiagnostics(),
