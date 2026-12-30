@@ -24,13 +24,13 @@ Build a focused management system for a small independent vehicle repair shop. S
 
 **Done when:** a shop can reliably find a customer and their vehicle using the API.
 
-### Phase 2 — Repair jobs and estimates
+### Phase 2 — Repair jobs and estimates (complete)
 
-- [ ] Create repair jobs linked to a customer and vehicle
-- [ ] Record reported symptoms, diagnostics, labor, and parts
-- [ ] Add estimate totals and customer approval tracking
-- [ ] Enforce allowed job-status transitions
-- [ ] Document the API with OpenAPI and example requests
+- [x] Create repair jobs linked to a customer and vehicle
+- [x] Record reported symptoms, diagnostics, labor, and parts
+- [x] Add estimate totals and customer approval tracking
+- [x] Enforce allowed job-status transitions
+- [x] Document the API with OpenAPI and example requests
 
 **Done when:** a job can move from intake through approval and repair to completion, with its estimate history intact.
 

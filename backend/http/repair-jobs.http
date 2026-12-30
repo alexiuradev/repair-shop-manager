@@ -1,0 +1,67 @@
+@baseUrl = http://localhost:8080
+@customerId = 1
+@vehicleId = 1
+@repairJobId = 1
+@estimateId = 1
+
+### Open a repair job
+POST {{baseUrl}}/api/repair-jobs
+Content-Type: application/json
+
+{
+  "customerId": {{customerId}},
+  "vehicleId": {{vehicleId}},
+  "reportedSymptoms": "Engine warning light is on"
+}
+
+### List jobs by status
+GET {{baseUrl}}/api/repair-jobs?status=DIAGNOSING&page=0&size=20
+
+### Record diagnostic findings
+PUT {{baseUrl}}/api/repair-jobs/{{repairJobId}}/notes
+Content-Type: application/json
+
+{
+  "reportedSymptoms": "Engine warning light is on",
+  "diagnostics": "Fault code P0420; inspect catalytic converter"
+}
+
+### Create a draft estimate
+POST {{baseUrl}}/api/repair-jobs/{{repairJobId}}/estimates
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "type": "LABOR",
+      "description": "Diagnostic and repair labor",
+      "quantity": 2,
+      "unitPrice": 120.00
+    },
+    {
+      "type": "PART",
+      "description": "Oxygen sensor",
+      "quantity": 1,
+      "unitPrice": 49.99
+    }
+  ]
+}
+
+### Send the draft estimate for customer approval
+POST {{baseUrl}}/api/repair-jobs/{{repairJobId}}/estimates/{{estimateId}}/send
+
+### Record customer approval (use DECLINE to request a revision)
+POST {{baseUrl}}/api/repair-jobs/{{repairJobId}}/estimates/{{estimateId}}/decision
+Content-Type: application/json
+
+{
+  "decision": "APPROVE"
+}
+
+### Start the approved repair
+PATCH {{baseUrl}}/api/repair-jobs/{{repairJobId}}/status
+Content-Type: application/json
+
+{
+  "status": "IN_PROGRESS"
+}

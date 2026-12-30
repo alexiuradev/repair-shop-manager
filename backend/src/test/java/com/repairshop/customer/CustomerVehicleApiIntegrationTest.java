@@ -3,6 +3,8 @@ package com.repairshop.customer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.repairshop.customer.repository.CustomerRepository;
+import com.repairshop.repairjob.repository.EstimateRepository;
+import com.repairshop.repairjob.repository.RepairJobRepository;
 import com.repairshop.vehicle.repository.VehicleRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,10 +37,18 @@ class CustomerVehicleApiIntegrationTest {
     private VehicleRepository vehicleRepository;
 
     @Autowired
+    private EstimateRepository estimateRepository;
+
+    @Autowired
+    private RepairJobRepository repairJobRepository;
+
+    @Autowired
     private CustomerRepository customerRepository;
 
     @BeforeEach
     void cleanDatabase() {
+        estimateRepository.deleteAll();
+        repairJobRepository.deleteAll();
         vehicleRepository.deleteAll();
         customerRepository.deleteAll();
     }

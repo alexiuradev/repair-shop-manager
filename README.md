@@ -53,7 +53,7 @@ See [PLAN.md](PLAN.md) for the phases, goals, and completion criteria.
 
 ## Project status
 
-**Phase 1 — Customers and vehicles:** CRUD APIs, search, validation, uniqueness checks, and database migrations.
+**Phase 2 — Repair jobs and estimates:** repair workflow, versioned estimates, customer decisions, and API documentation.
 
 ## Customer and vehicle API
 
@@ -89,3 +89,24 @@ curl -i -X POST http://localhost:8080/api/vehicles \
   -H 'Content-Type: application/json' \
   -d '{"customerId":1,"vin":"1HGCM82633A004352","licensePlate":"ABC123","plateRegion":"California","make":"Honda","model":"Accord","modelYear":2003}'
 ```
+
+## Repair jobs and estimates
+
+Repair jobs start in `INTAKE` and move through `DIAGNOSING`, `AWAITING_APPROVAL`, `APPROVED`, `IN_PROGRESS`, `READY_FOR_PICKUP`, and `COMPLETED`. Staff can cancel a job before work starts. A customer declining an estimate returns the job to diagnosis; a ready-for-pickup job may be reopened for more work.
+
+Estimates contain labor and parts line items with quantity and unit price. The API calculates line totals and estimate totals to two decimal places. Estimates are versioned; declined and superseded versions remain available in the job's estimate history.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/repair-jobs` | Open a job for a customer and their vehicle |
+| `GET` | `/api/repair-jobs?status=...&customerId=...&vehicleId=...` | List and filter jobs |
+| `GET` | `/api/repair-jobs/{id}` | Get job details |
+| `PUT` | `/api/repair-jobs/{id}/notes` | Update symptoms and diagnostic notes during intake or diagnosis |
+| `PATCH` | `/api/repair-jobs/{id}/status` | Make an allowed staff status transition |
+| `POST` | `/api/repair-jobs/{jobId}/estimates` | Create the next estimate version |
+| `GET` | `/api/repair-jobs/{jobId}/estimates` | List estimate history |
+| `GET` | `/api/repair-jobs/{jobId}/estimates/{estimateId}` | Get an estimate version |
+| `POST` | `/api/repair-jobs/{jobId}/estimates/{estimateId}/send` | Send the current draft for approval |
+| `POST` | `/api/repair-jobs/{jobId}/estimates/{estimateId}/decision` | Record `APPROVE` or `DECLINE` |
+
+Interactive API documentation is available at <http://localhost:8080/swagger-ui.html> and the OpenAPI JSON at <http://localhost:8080/v3/api-docs>. IntelliJ HTTP Client examples are in [backend/http/repair-jobs.http](backend/http/repair-jobs.http).
