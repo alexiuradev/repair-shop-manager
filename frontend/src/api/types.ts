@@ -21,6 +21,25 @@ export interface CsrfTokenResponse {
   token: string
 }
 
+export type AppointmentStatus = 'BOOKED' | 'CHECKED_IN' | 'CANCELLED' | 'NO_SHOW'
+
+export interface Appointment {
+  id: number
+  customerId: number
+  customerName: string
+  vehicleId: number
+  vehicleMake: string
+  vehicleModel: string
+  modelYear: number | null
+  licensePlate: string
+  scheduledAt: string
+  concern: string
+  status: AppointmentStatus
+  repairJobId: number | null
+  createdAt: string
+  updatedAt: string
+}
+
 export interface PageResponse<T> {
   content: T[]
   page: number
@@ -83,6 +102,18 @@ export interface Estimate {
   createdAt: string
   sentAt: string | null
   decidedAt: string | null
+}
+
+export interface CustomerRepairStatus {
+  jobId: number
+  status: RepairJobStatus
+  reportedSymptoms: string
+  vehicleMake: string
+  vehicleModel: string
+  modelYear: number | null
+  licensePlate: string
+  updatedAt: string
+  latestEstimate: Estimate | null
 }
 
 export const REPAIR_JOB_STATUSES: RepairJobStatus[] = [

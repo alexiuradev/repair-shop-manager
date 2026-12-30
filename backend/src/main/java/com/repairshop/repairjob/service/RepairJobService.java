@@ -4,6 +4,8 @@ import com.repairshop.common.service.ConflictException;
 import com.repairshop.common.service.ResourceNotFoundException;
 import com.repairshop.customer.domain.Customer;
 import com.repairshop.customer.repository.CustomerRepository;
+import com.repairshop.notification.domain.NotificationEventType;
+import com.repairshop.notification.service.NotificationOutboxService;
 import com.repairshop.repairjob.api.RepairJobCreateRequest;
 import com.repairshop.repairjob.api.RepairJobNotesRequest;
 import com.repairshop.repairjob.api.RepairJobResponse;
@@ -20,6 +22,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 @Service
 @Transactional
 public class RepairJobService {
@@ -28,16 +32,19 @@ public class RepairJobService {
     private final EstimateRepository estimateRepository;
     private final CustomerRepository customerRepository;
     private final VehicleRepository vehicleRepository;
+    private final NotificationOutboxService notificationOutboxService;
 
     public RepairJobService(
             RepairJobRepository repairJobRepository,
             EstimateRepository estimateRepository,
             CustomerRepository customerRepository,
-            VehicleRepository vehicleRepository) {
+            VehicleRepository vehicleRepository,
+            NotificationOutboxService notificationOutboxService) {
         this.repairJobRepository = repairJobRepository;
         this.estimateRepository = estimateRepository;
         this.customerRepository = customerRepository;
         this.vehicleRepository = vehicleRepository;
+        this.notificationOutboxService = notificationOutboxService;
     }
 
     public RepairJobResponse create(RepairJobCreateRequest request) {
@@ -52,7 +59,15 @@ public class RepairJobService {
         }
 
         RepairJob job = new RepairJob(customer, vehicle, request.reportedSymptoms().trim());
-        return toResponse(repairJobRepository.save(job));
+        RepairJob saved = repairJobRepository.save(job);
+        notificationOutboxService.enqueue(
+                "repair-job:" + saved.getId() + ":opened",
+                NotificationEventType.JOB_OPENED,
+                null,
+                saved.getId(),
+                null,
+                null);
+        return toResponse(saved);
     }
 
     @Transactional(readOnly = true)
@@ -103,7 +118,15 @@ public class RepairJobService {
             supersedeLatestUnfinishedEstimate(job.getId());
         }
         job.transitionTo(nextStatus);
-        return toResponse(repairJobRepository.save(job));
+        RepairJob saved = repairJobRepository.save(job);
+        notificationOutboxService.enqueue(
+                "repair-job:" + saved.getId() + ":status:" + UUID.randomUUID(),
+                NotificationEventType.STATUS_CHANGED,
+                null,
+                saved.getId(),
+                null,
+                nextStatus.name());
+        return toResponse(saved);
     }
 
     private RepairJob findJob(Long id) {

@@ -44,12 +44,12 @@ Build a focused management system for a small independent vehicle repair shop. S
 
 **Done when:** shop staff can complete the core workflow from the browser.
 
-### Phase 4 — Customer updates and scheduling
+### Phase 4 — Customer updates and scheduling (complete)
 
-- [ ] Schedule appointments and record vehicle check-in
-- [ ] Notify customers about estimates and status changes
-- [ ] Provide a simple customer view of their repair status
-- [ ] Handle notification failures and avoid duplicate messages
+- [x] Schedule appointments and record vehicle check-in
+- [x] Notify customers about appointments, estimates, and repair-status changes
+- [x] Provide a secure customer view with estimate approval or decline
+- [x] Queue notifications transactionally, retry failures, and avoid duplicate events
 
 **Done when:** customers can receive timely updates without staff manually composing each message.
 

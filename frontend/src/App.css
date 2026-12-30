@@ -1629,6 +1629,266 @@
     grid-column: span 1;
   }
 }
+
+.customer-portal {
+  min-height: 100vh;
+  background: #f6f7f9;
+  color: #202733;
+}
+
+.portal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 76px;
+  padding: 0 max(24px, calc((100vw - 920px) / 2));
+  background: #fff;
+  border-bottom: 1px solid #e8ebef;
+}
+
+.portal-header .brand {
+  color: inherit;
+  margin: 0 8px;
+  text-decoration: none;
+}
+
+.portal-secure-label,
+.portal-eyebrow {
+  color: #687587;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .09em;
+}
+
+.portal-content {
+  width: min(720px, calc(100% - 40px));
+  margin: 56px auto;
+}
+
+.portal-content h1 {
+  margin: 10px 0 8px;
+  font-size: clamp(28px, 5vw, 38px);
+  letter-spacing: -.04em;
+}
+
+.portal-vehicle {
+  margin: 0 0 28px;
+  color: #657184;
+}
+
+.portal-status-card,
+.portal-panel {
+  margin-top: 16px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e6e9ed;
+  border-radius: 14px;
+}
+
+.portal-status-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.portal-status-check {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  color: #167849;
+  background: #e9f7ef;
+  border-radius: 50%;
+}
+
+.portal-status-card div {
+  display: grid;
+  gap: 3px;
+}
+
+.portal-status-card div span,
+.portal-status-card time {
+  color: #687587;
+  font-size: 12px;
+}
+
+.portal-status-card div strong {
+  font-size: 16px;
+}
+
+.portal-status-card time {
+  margin-left: auto;
+  text-align: right;
+}
+
+.portal-panel h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.portal-panel > p {
+  margin: 0;
+  color: #566274;
+  line-height: 1.6;
+}
+
+.portal-estimate-heading,
+.portal-estimate-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.portal-estimate-heading h2 {
+  margin-top: 5px;
+}
+
+.portal-estimate-heading > strong {
+  font-size: 20px;
+}
+
+.portal-estimate-items {
+  margin-top: 20px;
+  border-top: 1px solid #edf0f2;
+}
+
+.portal-estimate-item {
+  padding: 14px 0;
+  border-bottom: 1px solid #edf0f2;
+}
+
+.portal-estimate-item span {
+  font-weight: 600;
+}
+
+.portal-estimate-item small {
+  display: block;
+  margin-top: 4px;
+  color: #768193;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.portal-estimate-item > strong {
+  white-space: nowrap;
+}
+
+.portal-decision {
+  margin-top: 20px;
+}
+
+.portal-decision p,
+.portal-estimate-state,
+.portal-footnote {
+  color: #687587;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.portal-decision > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.portal-button {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.portal-button:disabled {
+  cursor: wait;
+  opacity: .65;
+}
+
+.portal-button-primary {
+  color: #fff;
+  background: #1d6045;
+}
+
+.portal-button-secondary {
+  color: #425064;
+  background: #fff;
+  border-color: #dce1e7;
+}
+
+.portal-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 24px;
+  color: #566274;
+  background: #fff;
+  border: 1px solid #e6e9ed;
+  border-radius: 14px;
+}
+
+.portal-message h1 {
+  margin: 0 0 8px;
+  color: #202733;
+  font-size: 21px;
+}
+
+.portal-message p {
+  margin: 0;
+}
+
+.portal-error {
+  color: #a33c35;
+}
+
+.portal-inline-error {
+  margin: 14px 0 0;
+  color: #a33c35;
+  font-size: 13px;
+}
+
+.portal-footnote {
+  margin: 24px 0 0;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .portal-header {
+    min-height: 66px;
+    padding: 0 20px;
+  }
+
+  .portal-content {
+    margin: 34px auto;
+  }
+
+  .portal-status-card,
+  .portal-panel {
+    padding: 18px;
+  }
+
+  .portal-status-card {
+    flex-wrap: wrap;
+  }
+
+  .portal-status-card time {
+    width: 100%;
+    margin-left: 56px;
+    text-align: left;
+  }
+
+  .portal-decision > div {
+    flex-direction: column-reverse;
+  }
+
+  .portal-button {
+    width: 100%;
+  }
+}
 .staff-identity {
   display: flex;
   flex-direction: column;
@@ -1733,5 +1993,207 @@
 @media (max-width: 480px) {
   .auth-card {
     padding: 28px 22px;
+  }
+}
+
+.appointments-range {
+  display: flex;
+  gap: 10px;
+}
+
+.appointments-range label,
+.appointment-form > label {
+  color: #64758a;
+  display: flex;
+  flex-direction: column;
+  font-size: 11px;
+  font-weight: 650;
+  gap: 6px;
+}
+
+.appointments-range input,
+.appointment-form input,
+.appointment-form select {
+  background: #fff;
+  border: 1px solid #dce2e8;
+  border-radius: 7px;
+  color: #293b50;
+  font: inherit;
+  font-size: 12px;
+  min-height: 38px;
+  padding: 0 10px;
+}
+
+.appointment-form-card {
+  padding: 22px;
+}
+
+.card-heading {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.card-icon {
+  align-items: center;
+  background: #fff3e5;
+  border-radius: 9px;
+  color: #b87221;
+  display: flex;
+  height: 36px;
+  justify-content: center;
+  width: 36px;
+}
+
+.card-heading h2 {
+  color: #283b50;
+  font-size: 14px;
+  margin: 0 0 3px;
+}
+
+.card-heading p {
+  color: #7a899a;
+  font-size: 11px;
+  margin: 0;
+}
+
+.appointment-form {
+  align-items: end;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.appointment-form .appointment-concern {
+  grid-column: span 2;
+}
+
+.appointment-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.appointment-row {
+  align-items: center;
+  border-top: 1px solid #edf0f2;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 150px minmax(0, 1fr) auto auto;
+  min-height: 82px;
+  padding: 14px 18px;
+}
+
+.appointment-time,
+.appointment-description {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.appointment-time strong,
+.appointment-description strong {
+  color: #293b50;
+  font-size: 12px;
+}
+
+.appointment-time span,
+.appointment-description span {
+  color: #77879a;
+  font-size: 11px;
+}
+
+.appointment-description small {
+  color: #52657a;
+  font-size: 11px;
+}
+
+.appointment-status {
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 6px 9px;
+  white-space: nowrap;
+}
+
+.appointment-booked {
+  background: #edf3f8;
+  color: #55728f;
+}
+
+.appointment-checked_in {
+  background: #e5f5ee;
+  color: #34785c;
+}
+
+.appointment-cancelled,
+.appointment-no_show {
+  background: #f8eceb;
+  color: #a4554e;
+}
+
+.appointment-actions {
+  align-items: center;
+  display: flex;
+  gap: 5px;
+}
+
+.appointment-actions .button {
+  min-height: 34px;
+  padding: 0 9px;
+  white-space: nowrap;
+}
+
+.appointment-action {
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .appointment-row {
+    grid-template-columns: 125px minmax(0, 1fr) auto;
+  }
+
+  .appointment-actions,
+  .appointment-action {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 620px) {
+  .appointments-range {
+    width: 100%;
+  }
+
+  .appointments-range label {
+    flex: 1;
+  }
+
+  .appointments-range input {
+    width: 100%;
+  }
+
+  .appointment-form {
+    grid-template-columns: 1fr;
+  }
+
+  .appointment-form .appointment-concern {
+    grid-column: auto;
+  }
+
+  .appointment-row {
+    align-items: start;
+    gap: 9px;
+    grid-template-columns: 1fr auto;
+  }
+
+  .appointment-time,
+  .appointment-description {
+    grid-column: 1 / -1;
+  }
+
+  .appointment-actions,
+  .appointment-action {
+    grid-column: 1 / -1;
   }
 }

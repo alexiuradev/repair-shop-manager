@@ -1,5 +1,6 @@
 package com.repairshop.customer;
 
+import com.repairshop.appointment.repository.AppointmentRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.repairshop.customer.repository.CustomerRepository;
@@ -45,8 +46,12 @@ class CustomerVehicleApiIntegrationTest {
     @Autowired
     private CustomerRepository customerRepository;
 
+    @Autowired
+    private AppointmentRepository appointmentRepository;
+
     @BeforeEach
     void cleanDatabase() {
+        appointmentRepository.deleteAll();
         estimateRepository.deleteAll();
         repairJobRepository.deleteAll();
         vehicleRepository.deleteAll();

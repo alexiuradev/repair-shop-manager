@@ -85,6 +85,41 @@ function mockApi() {
     if (pathname === '/api/vehicles') {
       return jsonResponse(page([]))
     }
+    if (pathname === '/api/appointments') {
+      return jsonResponse(page([]))
+    }
+    if (
+      pathname === '/api/customer-portal/demo-token'
+      || pathname === '/api/customer-portal/demo-token/decision'
+    ) {
+      return jsonResponse({
+        jobId: 42,
+        status: 'AWAITING_APPROVAL',
+        reportedSymptoms: 'Brake noise',
+        vehicleMake: 'Toyota',
+        vehicleModel: 'Corolla',
+        modelYear: 2020,
+        licensePlate: 'ABC123',
+        updatedAt: '2026-12-30T12:00:00Z',
+        latestEstimate: {
+          id: 9,
+          repairJobId: 42,
+          version: 1,
+          status: pathname.endsWith('/decision') ? 'APPROVED' : 'SENT',
+          items: [{
+            type: 'LABOR',
+            description: 'Brake inspection',
+            quantity: 1,
+            unitPrice: 120,
+            lineTotal: 120,
+          }],
+          total: 120,
+          createdAt: '2026-12-30T10:00:00Z',
+          sentAt: '2026-12-30T12:00:00Z',
+          decidedAt: pathname.endsWith('/decision') ? '2026-12-30T13:00:00Z' : null,
+        },
+      })
+    }
     return jsonResponse({ detail: `No mock response for ${pathname}` }, 404)
   }))
 }
@@ -104,7 +139,10 @@ describe('shop dashboard', () => {
     mockRole = 'OWNER'
     mockApi()
   })
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    window.history.replaceState({}, '', '/')
+  })
 
   it('shows workshop counts and active work', async () => {
     render(<App />)
@@ -180,5 +218,27 @@ describe('shop dashboard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
 
     expect(await screen.findByRole('heading', { name: 'Welcome back.' })).toBeInTheDocument()
+  })
+
+  it('shows the appointment schedule and intake form to advisors', async () => {
+    render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Appointments' }))
+
+    expect(await screen.findByRole('heading', { name: 'Appointments' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Schedule a drop-off' })).toBeInTheDocument()
+    expect(screen.getByText('No appointments scheduled')).toBeInTheDocument()
+  })
+
+  it('shows the public repair tracking page and lets customers approve estimates', async () => {
+    window.history.pushState({}, '', '/track/demo-token')
+    render(<App />)
+
+    expect(await screen.findByRole('heading', { name: 'Your vehicle’s repair status' }))
+      .toBeInTheDocument()
+    expect(screen.getByText('Brake inspection')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Approve estimate' }))
+
+    expect(await screen.findByText('You approved this estimate.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Approve estimate' })).not.toBeInTheDocument()
   })
 })

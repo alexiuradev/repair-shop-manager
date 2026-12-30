@@ -5,10 +5,12 @@ A portfolio project for managing the day-to-day work of an independent vehicle r
 ## Planned features
 
 - Manage customers and their vehicles
+- Schedule customer drop-offs and turn check-ins into repair jobs
 - Open repair jobs, record symptoms and diagnostics, and track job status
 - Prepare estimates for labor and parts
 - Give shop staff a dashboard to find and update work
-- Keep customers informed about approvals and repair progress
+- Notify customers about appointments, estimates, and repair progress
+- Give customers a secure link to review repair status and estimates
 
 ## Technology
 
@@ -18,7 +20,7 @@ A portfolio project for managing the day-to-day work of an independent vehicle r
 - **Local development:** Docker Compose
 - **CI:** GitHub Actions
 
-The shop dashboard uses staff sign-in and role-based API protection. It remains a development preview; review the deployment and security checklist in Phase 5 before exposing it publicly. Customer-facing features and the Flutter app are planned for later phases.
+The shop dashboard uses staff sign-in and role-based API protection. Phase 4 adds appointment notifications and a token-protected customer repair-status portal. The project remains a development preview; review the deployment and security checklist in Phase 5 before exposing it publicly.
 
 ## Run locally
 
@@ -44,6 +46,7 @@ mvn -f backend/pom.xml spring-boot:run
 
 The API runs at <http://localhost:8080>. Check its status at <http://localhost:8080/api/health>.
 Flyway creates the database tables on startup.
+Customer notifications use local application logging by default. To send real mail, configure SMTP with `NOTIFICATION_DELIVERY=smtp`, `NOTIFICATION_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, and `SMTP_PASSWORD`. Set `CUSTOMER_PORTAL_BASE_URL` to the publicly reachable frontend tracking URL (ending in `/track/`). Never use log delivery for production: logged messages include bearer tracking links.
 
 Run backend checks:
 
@@ -79,8 +82,8 @@ The API uses server-side sessions, an `HttpOnly` `SameSite=Lax` session cookie, 
 | Role | Permissions |
 | --- | --- |
 | `OWNER` | All shop workflows and staff-account management |
-| `SERVICE_ADVISOR` | Customer and vehicle management, job intake, and estimate management |
-| `TECHNICIAN` | View customers, vehicles, jobs, and estimates; update repair notes and job status |
+| `SERVICE_ADVISOR` | Customer and vehicle management, appointments, job intake, and estimate management |
+| `TECHNICIAN` | View customers, vehicles, appointments, jobs, and estimates; update repair notes and job status |
 
 The browser dashboard handles CSRF tokens and session sign-in automatically. For API clients, request `GET /api/auth/csrf` first, send its `token` value in the `X-CSRF-TOKEN` header on login, then fetch a fresh token after login for other state-changing requests. Preserve the session cookie throughout. Login uses `POST /api/auth/login` with form fields `username` and `password`; the current session is available at `GET /api/auth/me`, and sign-out is `POST /api/auth/logout`.
 
@@ -92,7 +95,7 @@ See [PLAN.md](PLAN.md) for the phases, goals, and completion criteria.
 
 ## Project status
 
-**Phase 3 — Shop dashboard (complete):** responsive React workspace with staff sign-in, role-protected APIs, and job, customer, and vehicle workflows.
+**Phase 4 — Customer updates and scheduling (complete):** staff can schedule drop-offs, check vehicles in, and send customer updates through a retryable outbox. Customers can follow a secure repair link and approve or decline the latest estimate.
 
 ## Customer and vehicle API
 
@@ -169,5 +172,29 @@ Estimates contain labor and parts line items with quantity and unit price. The A
 | `GET` | `/api/repair-jobs/{jobId}/estimates/{estimateId}` | Get an estimate version |
 | `POST` | `/api/repair-jobs/{jobId}/estimates/{estimateId}/send` | Send the current draft for approval |
 | `POST` | `/api/repair-jobs/{jobId}/estimates/{estimateId}/decision` | Record `APPROVE` or `DECLINE` |
+
+## Appointments
+
+Appointments require a future drop-off time and a vehicle belonging to the selected customer. Checking in a booked appointment opens a linked repair job using the reported concern; repeating the check-in request returns the existing job rather than creating another one. Booked appointments can also be cancelled or marked as a no-show.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/appointments` | Schedule a customer drop-off |
+| `GET` | `/api/appointments?from=...&to=...&status=...` | List appointments in an ISO-8601 time range |
+| `GET` | `/api/appointments/{id}` | Get appointment details |
+| `PATCH` | `/api/appointments/{id}/status` | Check in, cancel, or mark a booked appointment as a no-show |
+
+## Customer notifications and repair tracking
+
+Appointments, repair-job opening/status changes, and sent estimates enqueue email notifications in the same database transaction as the corresponding change. A background worker retries delivery with backoff up to five times; failed events can be inspected and retried by an owner. Missing customer email addresses are marked failed immediately so staff can correct the record before retrying. The default local delivery writes the complete email—including its private tracking link—to the backend log.
+
+Customers receive a `/track/{token}` link that expires after 30 days. The random access token is stored only as a SHA-256 hash. The portal shows the current repair status and latest estimate; customers can approve or decline a sent estimate without a staff account. The decision endpoint requires a CSRF token, which the portal obtains automatically.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/customer-portal/{token}` | Read repair status and the latest estimate using the private link |
+| `POST` | `/api/customer-portal/{token}/decision` | Approve or decline the latest sent estimate |
+| `GET` | `/api/notifications?status=FAILED` | (Owner) Inspect queued or failed notifications |
+| `PATCH` | `/api/notifications/{id}/retry` | (Owner) Retry a failed notification |
 
 Interactive API documentation is available at <http://localhost:8080/swagger-ui.html> and the OpenAPI JSON at <http://localhost:8080/v3/api-docs>. IntelliJ HTTP Client examples are in [backend/http/repair-jobs.http](backend/http/repair-jobs.http).

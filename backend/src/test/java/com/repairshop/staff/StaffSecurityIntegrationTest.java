@@ -135,4 +135,20 @@ class StaffSecurityIntegrationTest {
                         .content("{\"items\":[]}"))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void techniciansCanViewButCannotScheduleAppointments() throws Exception {
+        mockMvc.perform(get("/api/appointments")
+                        .param("from", "2026-12-30T00:00:00Z")
+                        .param("to", "2026-12-31T00:00:00Z")
+                        .with(user("mechanic").roles("TECHNICIAN")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/appointments")
+                        .with(user("mechanic").roles("TECHNICIAN"))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+    }
 }

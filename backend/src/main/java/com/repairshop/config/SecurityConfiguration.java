@@ -48,11 +48,20 @@ public class SecurityConfiguration {
                                 "/api/health",
                                 "/api/auth/csrf",
                                 "/api/auth/login",
+                                "/api/customer-portal/**",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html")
                         .permitAll()
+                        .requestMatchers("/api/notifications/**").hasRole(StaffRole.OWNER.name())
                         .requestMatchers("/api/staff/**").hasRole(StaffRole.OWNER.name())
+                        .requestMatchers(HttpMethod.GET, "/api/appointments/**")
+                        .hasAnyRole(
+                                StaffRole.OWNER.name(),
+                                StaffRole.SERVICE_ADVISOR.name(),
+                                StaffRole.TECHNICIAN.name())
+                        .requestMatchers("/api/appointments/**")
+                        .hasAnyRole(StaffRole.OWNER.name(), StaffRole.SERVICE_ADVISOR.name())
                         .requestMatchers(HttpMethod.GET, "/api/customers/**", "/api/vehicles/**")
                         .hasAnyRole(
                                 StaffRole.OWNER.name(),

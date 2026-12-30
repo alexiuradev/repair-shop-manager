@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   Activity,
+  CalendarDays,
   CarFront,
   ClipboardList,
   LayoutDashboard,
@@ -18,14 +19,16 @@ import {
   VehicleDetailPanel,
 } from './components/DetailPanels'
 import { LoginPage } from './components/LoginPage'
+import { AppointmentsPage } from './pages/AppointmentsPage'
 import { CustomersPage } from './pages/CustomersPage'
+import { CustomerPortalPage } from './pages/CustomerPortalPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { RepairJobsPage } from './pages/RepairJobsPage'
 import { VehiclesPage } from './pages/VehiclesPage'
 import { useApi } from './hooks/useApi'
 import './App.css'
 
-type Section = 'overview' | 'jobs' | 'customers' | 'vehicles'
+type Section = 'overview' | 'appointments' | 'jobs' | 'customers' | 'vehicles'
 type AuthStatus = 'checking' | 'signed-out' | 'signed-in' | 'unavailable'
 
 const NAV_ITEMS: {
@@ -34,6 +37,7 @@ const NAV_ITEMS: {
   icon: typeof LayoutDashboard
 }[] = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'appointments', label: 'Appointments', icon: CalendarDays },
   { id: 'jobs', label: 'Repair jobs', icon: ClipboardList },
   { id: 'customers', label: 'Customers', icon: UsersRound },
   { id: 'vehicles', label: 'Vehicles', icon: CarFront },
@@ -41,12 +45,13 @@ const NAV_ITEMS: {
 
 const SECTION_TITLES: Record<Section, string> = {
   overview: 'Overview',
+  appointments: 'Appointments',
   jobs: 'Repair jobs',
   customers: 'Customers',
   vehicles: 'Vehicles',
 }
 
-function App() {
+function WorkshopApp() {
   const [authStatus, setAuthStatus] = useState<AuthStatus>('checking')
   const [session, setSession] = useState<StaffSession>()
   const [authError, setAuthError] = useState<string>()
@@ -247,6 +252,13 @@ function App() {
               refreshToken={refreshToken}
             />
           )}
+          {section === 'appointments' && (
+            <AppointmentsPage
+              canManage={canManageEstimates}
+              onOpenJob={showJob}
+              refreshToken={refreshToken}
+            />
+          )}
           {section === 'jobs' && (
             <RepairJobsPage
               canCreateJob={canManageEstimates}
@@ -301,6 +313,14 @@ function App() {
       )}
     </div>
   )
+}
+
+function App() {
+  const match = window.location.pathname.match(/^\/track\/([^/]+)\/?$/)
+  if (match) {
+    return <CustomerPortalPage token={decodeURIComponent(match[1])} />
+  }
+  return <WorkshopApp />
 }
 
 export default App

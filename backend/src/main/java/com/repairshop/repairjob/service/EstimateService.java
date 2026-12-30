@@ -12,6 +12,8 @@ import com.repairshop.repairjob.domain.EstimateItem;
 import com.repairshop.repairjob.domain.EstimateStatus;
 import com.repairshop.repairjob.domain.RepairJob;
 import com.repairshop.repairjob.domain.RepairJobStatus;
+import com.repairshop.notification.domain.NotificationEventType;
+import com.repairshop.notification.service.NotificationOutboxService;
 import com.repairshop.repairjob.repository.EstimateRepository;
 import com.repairshop.repairjob.repository.RepairJobRepository;
 import org.springframework.stereotype.Service;
@@ -28,10 +30,15 @@ public class EstimateService {
 
     private final RepairJobRepository repairJobRepository;
     private final EstimateRepository estimateRepository;
+    private final NotificationOutboxService notificationOutboxService;
 
-    public EstimateService(RepairJobRepository repairJobRepository, EstimateRepository estimateRepository) {
+    public EstimateService(
+            RepairJobRepository repairJobRepository,
+            EstimateRepository estimateRepository,
+            NotificationOutboxService notificationOutboxService) {
         this.repairJobRepository = repairJobRepository;
         this.estimateRepository = estimateRepository;
+        this.notificationOutboxService = notificationOutboxService;
     }
 
     public EstimateResponse create(Long jobId, EstimateCreateRequest request) {
@@ -89,7 +96,15 @@ public class EstimateService {
 
         estimate.markSent(Instant.now());
         transition(job, RepairJobStatus.AWAITING_APPROVAL);
-        return toResponse(estimateRepository.save(estimate));
+        Estimate sentEstimate = estimateRepository.save(estimate);
+        notificationOutboxService.enqueue(
+                "estimate:" + sentEstimate.getId() + ":sent",
+                NotificationEventType.ESTIMATE_SENT,
+                null,
+                job.getId(),
+                sentEstimate.getId(),
+                null);
+        return toResponse(sentEstimate);
     }
 
     public EstimateResponse decide(Long jobId, Long estimateId, EstimateDecisionRequest request) {
