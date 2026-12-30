@@ -9,10 +9,12 @@ import { useApi } from '../hooks/useApi'
 const PAGE_SIZE = 20
 
 export function RepairJobsPage({
+  canCreateJob,
   refreshToken,
   onOpenJob,
   onCreateJob,
 }: {
+  canCreateJob: boolean
   refreshToken: number
   onOpenJob: (id: number) => void
   onCreateJob: () => void
@@ -37,9 +39,11 @@ export function RepairJobsPage({
           <h1>Repair jobs</h1>
           <p>Search and follow every vehicle through the repair process.</p>
         </div>
-        <button className="button button-primary" onClick={onCreateJob} type="button">
-          <Plus size={16} /> New repair job
-        </button>
+        {canCreateJob && (
+          <button className="button button-primary" onClick={onCreateJob} type="button">
+            <Plus size={16} /> New repair job
+          </button>
+        )}
       </div>
 
       <section className="content-card">

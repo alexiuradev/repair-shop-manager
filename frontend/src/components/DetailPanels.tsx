@@ -218,11 +218,13 @@ const blankLabor: EstimateDraftLine = {
 }
 
 export function RepairJobDetailPanel({
+  canManageEstimates,
   id,
   refreshToken,
   onClose,
   onChanged,
 }: {
+  canManageEstimates: boolean
   id: number
   refreshToken: number
   onClose: () => void
@@ -260,7 +262,8 @@ export function RepairJobDetailPanel({
 
   const latestEstimate = estimates?.[estimates.length - 1]
   const canEditNotes = job?.status === 'INTAKE' || job?.status === 'DIAGNOSING'
-  const canCreateEstimate = estimates !== undefined
+  const canCreateEstimate = canManageEstimates
+    && estimates !== undefined
     && (job?.status === 'DIAGNOSING' || job?.status === 'AWAITING_APPROVAL')
     && latestEstimate?.status !== 'DRAFT'
     && latestEstimate?.status !== 'APPROVED'
@@ -406,7 +409,7 @@ export function RepairJobDetailPanel({
                     ))}
                   </div>
                   <div className="estimate-total"><span>Estimate total</span><strong>{formatMoney(estimate.total)}</strong></div>
-                  {index === estimates.length - 1 && estimate.status === 'DRAFT' && (
+                  {canManageEstimates && index === estimates.length - 1 && estimate.status === 'DRAFT' && (
                     <button
                       className="button button-secondary estimate-action"
                       disabled={busy}
@@ -419,7 +422,7 @@ export function RepairJobDetailPanel({
                       <Send size={15} /> Send for approval
                     </button>
                   )}
-                  {index === estimates.length - 1 && estimate.status === 'SENT' && (
+                  {canManageEstimates && index === estimates.length - 1 && estimate.status === 'SENT' && (
                     <div className="action-button-row estimate-action">
                       <button
                         className="button button-primary"

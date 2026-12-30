@@ -18,7 +18,7 @@ A portfolio project for managing the day-to-day work of an independent vehicle r
 - **Local development:** Docker Compose
 - **CI:** GitHub Actions
 
-The shop dashboard is an internal development preview. Staff sign-in and role protection are not implemented yet, so do not expose the API or dashboard publicly. Customer-facing features and the Flutter app are planned for later phases.
+The shop dashboard uses staff sign-in and role-based API protection. It remains a development preview; review the deployment and security checklist in Phase 5 before exposing it publicly. Customer-facing features and the Flutter app are planned for later phases.
 
 ## Run locally
 
@@ -30,9 +30,15 @@ Start PostgreSQL:
 docker compose up -d db
 ```
 
-Start the backend:
+Configure the initial shop owner before starting the backend. Choose a unique password of at least 12 characters; the account is created only if that username does not already exist.
 
 ```bash
+export SHOP_OWNER_USERNAME=owner
+printf 'Set a unique owner password (12+ characters): '
+read -r -s SHOP_OWNER_PASSWORD
+printf '\n'
+export SHOP_OWNER_PASSWORD
+export SESSION_COOKIE_SECURE=false # local HTTP only; keep true for HTTPS deployments
 mvn -f backend/pom.xml spring-boot:run
 ```
 
@@ -64,7 +70,21 @@ npm run lint
 npm run build
 ```
 
-PostgreSQL development settings can be overridden with `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`. Compose's default credentials are for local development only.
+PostgreSQL development settings can be overridden with `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`. Compose's default credentials are for local development only. `SHOP_OWNER_USERNAME` and `SHOP_OWNER_PASSWORD` are used only to bootstrap the first owner account; they do not reset an existing account.
+
+## Sign-in and staff roles
+
+The API uses server-side sessions, an `HttpOnly` `SameSite=Lax` session cookie, BCrypt password hashes, and CSRF tokens for state-changing requests. Sessions expire after 30 minutes of inactivity. Keep `SESSION_COOKIE_SECURE=true` when serving over HTTPS; set it to `false` only for local HTTP development.
+
+| Role | Permissions |
+| --- | --- |
+| `OWNER` | All shop workflows and staff-account management |
+| `SERVICE_ADVISOR` | Customer and vehicle management, job intake, and estimate management |
+| `TECHNICIAN` | View customers, vehicles, jobs, and estimates; update repair notes and job status |
+
+The browser dashboard handles CSRF tokens and session sign-in automatically. For API clients, request `GET /api/auth/csrf` first, send its `token` value in the `X-CSRF-TOKEN` header on login, then fetch a fresh token after login for other state-changing requests. Preserve the session cookie throughout. Login uses `POST /api/auth/login` with form fields `username` and `password`; the current session is available at `GET /api/auth/me`, and sign-out is `POST /api/auth/logout`.
+
+Owners can list and create staff accounts using `GET /api/staff` and `POST /api/staff`. The create body contains `username`, a unique `password` of at least 12 characters, and a `role` (`OWNER`, `SERVICE_ADVISOR`, or `TECHNICIAN`). Accounts can be disabled or re-enabled with `PATCH /api/staff/{id}/enabled` and `{"enabled":false}`. Passwords are never returned; the last active owner cannot be disabled.
 
 ## Project plan
 
@@ -72,7 +92,7 @@ See [PLAN.md](PLAN.md) for the phases, goals, and completion criteria.
 
 ## Project status
 
-**Phase 3 — Shop dashboard (in progress):** responsive React workspace for repair jobs, customers, and vehicles. Authentication and shop-staff roles remain to be added.
+**Phase 3 — Shop dashboard (complete):** responsive React workspace with staff sign-in, role-protected APIs, and job, customer, and vehicle workflows.
 
 ## Customer and vehicle API
 
@@ -96,7 +116,27 @@ Vehicle registration is unique per plate region; a VIN, when supplied, must be 1
 Create a customer:
 
 ```bash
+# In this shell, enter the same owner credentials used to start the backend.
+export SHOP_OWNER_USERNAME=owner
+printf 'Owner password: '
+read -r -s SHOP_OWNER_PASSWORD
+printf '\n'
+COOKIE_JAR=$(mktemp)
+trap 'rm -f "$COOKIE_JAR"' EXIT
+CSRF_TOKEN=$(curl -fsS -c "$COOKIE_JAR" http://localhost:8080/api/auth/csrf \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
+curl -fsS -b "$COOKIE_JAR" -c "$COOKIE_JAR" \
+  -H "X-CSRF-TOKEN: $CSRF_TOKEN" \
+  -H 'Content-Type: application/x-www-form-urlencoded' \
+  --data-urlencode "username=$SHOP_OWNER_USERNAME" \
+  --data-urlencode "password=$SHOP_OWNER_PASSWORD" \
+  http://localhost:8080/api/auth/login
+CSRF_TOKEN=$(curl -fsS -b "$COOKIE_JAR" -c "$COOKIE_JAR" \
+  http://localhost:8080/api/auth/csrf \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])')
 curl -i -X POST http://localhost:8080/api/customers \
+  -b "$COOKIE_JAR" -c "$COOKIE_JAR" \
+  -H "X-CSRF-TOKEN: $CSRF_TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"fullName":"Jamie Lee","email":"jamie@example.com","phone":"555-0101"}'
 ```
@@ -105,6 +145,8 @@ Register a vehicle using the customer ID from the response:
 
 ```bash
 curl -i -X POST http://localhost:8080/api/vehicles \
+  -b "$COOKIE_JAR" -c "$COOKIE_JAR" \
+  -H "X-CSRF-TOKEN: $CSRF_TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"customerId":1,"vin":"1HGCM82633A004352","licensePlate":"ABC123","plateRegion":"California","make":"Honda","model":"Accord","modelYear":2003}'
 ```

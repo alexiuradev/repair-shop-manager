@@ -4,3 +4,8 @@ spring:
     driver-class-name: org.h2.Driver
     username: sa
     password:
+
+shop:
+  bootstrap-owner:
+    username: test-owner
+    password: test-owner-password-123

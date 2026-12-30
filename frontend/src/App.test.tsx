@@ -23,11 +23,30 @@ const sampleJob = {
   updatedAt: '2026-12-30T12:00:00Z',
 }
 
+let mockAuthenticated = true
+let mockRole: 'OWNER' | 'SERVICE_ADVISOR' | 'TECHNICIAN' = 'OWNER'
+
 function mockApi() {
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
     const url = new URL(String(input), 'http://localhost')
     const { pathname, searchParams } = url
 
+    if (pathname === '/api/auth/csrf') {
+      return jsonResponse({ token: 'test-csrf-token' })
+    }
+    if (pathname === '/api/auth/me') {
+      return mockAuthenticated
+        ? jsonResponse({ username: 'shop-owner', role: mockRole })
+        : jsonResponse({ detail: 'Authentication is required.' }, 401)
+    }
+    if (pathname === '/api/auth/login') {
+      mockAuthenticated = true
+      return jsonResponse({ username: 'shop-owner', role: mockRole })
+    }
+    if (pathname === '/api/auth/logout') {
+      mockAuthenticated = false
+      return jsonResponse(undefined, 204)
+    }
     if (pathname === '/api/health') {
       return jsonResponse({ status: 'UP' })
     }
@@ -46,7 +65,19 @@ function mockApi() {
       return jsonResponse(sampleJob)
     }
     if (pathname === '/api/repair-jobs/42/estimates') {
-      return jsonResponse([])
+      return jsonResponse(mockRole === 'TECHNICIAN'
+        ? [{
+          id: 9,
+          repairJobId: 42,
+          version: 1,
+          status: 'DRAFT',
+          items: [],
+          total: 0,
+          createdAt: '2026-12-30T10:00:00Z',
+          sentAt: null,
+          decidedAt: null,
+        }]
+        : [])
     }
     if (pathname === '/api/customers') {
       return jsonResponse(page([]))
@@ -68,7 +99,11 @@ function jsonResponse(body: unknown, status = 200) {
 }
 
 describe('shop dashboard', () => {
-  beforeEach(() => mockApi())
+  beforeEach(() => {
+    mockAuthenticated = true
+    mockRole = 'OWNER'
+    mockApi()
+  })
   afterEach(() => vi.unstubAllGlobals())
 
   it('shows workshop counts and active work', async () => {
@@ -103,5 +138,47 @@ describe('shop dashboard', () => {
     const panel = screen.getByRole('dialog', { name: 'Job #0042' })
     expect(within(panel).getByText('Front pads are worn')).toBeInTheDocument()
     expect(within(panel).getByText('In progress')).toBeInTheDocument()
+  })
+
+  it('requires staff sign-in before showing the dashboard', async () => {
+    mockAuthenticated = false
+    render(<App />)
+
+    expect(await screen.findByRole('heading', { name: 'Welcome back.' })).toBeInTheDocument()
+    fireEvent.change(screen.getByRole('textbox', { name: 'Username' }), {
+      target: { value: 'shop-owner' },
+    })
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'safe-example-password' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(await screen.findByRole('heading', { name: 'Good work starts with a clear view.' }))
+      .toBeInTheDocument()
+  })
+
+  it('hides intake and estimate actions from technicians', async () => {
+    mockRole = 'TECHNICIAN'
+    render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Repair jobs' }))
+
+    expect(screen.queryByRole('button', { name: 'New repair job' })).not.toBeInTheDocument()
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search repair jobs' }), {
+      target: { value: 'brake' },
+    })
+    fireEvent.click(await screen.findByRole('button', { name: /JOB-0042/ }))
+
+    const panel = await screen.findByRole('dialog', { name: 'Job #0042' })
+    expect(within(panel).queryByRole('button', { name: 'Send for approval' })).not.toBeInTheDocument()
+  })
+
+  it('ends the staff session on sign-out', async () => {
+    render(<App />)
+    expect(await screen.findByRole('heading', { name: 'Good work starts with a clear view.' }))
+      .toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+
+    expect(await screen.findByRole('heading', { name: 'Welcome back.' })).toBeInTheDocument()
   })
 })

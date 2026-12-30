@@ -10,6 +10,16 @@ export type RepairJobStatus =
 
 export type EstimateStatus = 'DRAFT' | 'SENT' | 'APPROVED' | 'DECLINED' | 'SUPERSEDED'
 export type EstimateItemType = 'LABOR' | 'PART'
+export type StaffRole = 'OWNER' | 'SERVICE_ADVISOR' | 'TECHNICIAN'
+
+export interface StaffSession {
+  username: string
+  role: StaffRole
+}
+
+export interface CsrfTokenResponse {
+  token: string
+}
 
 export interface PageResponse<T> {
   content: T[]

@@ -1,4 +1,11 @@
+import type { StaffSession } from './types'
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? ''
+let csrfToken: string | undefined
+
+export function setCsrfToken(token: string | undefined) {
+  csrfToken = token
+}
 
 export class ApiError extends Error {
   readonly status: number
@@ -16,10 +23,17 @@ async function request<T>(
 ): Promise<T> {
   const headers = new Headers(options.headers)
   headers.set('Accept', 'application/json')
-  if (options.body) headers.set('Content-Type', 'application/json')
+  if (options.body && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json')
+  }
+  const method = options.method ?? 'GET'
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase()) && csrfToken) {
+    headers.set('X-CSRF-TOKEN', csrfToken)
+  }
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
+    credentials: 'same-origin',
     headers,
   })
 
@@ -58,4 +72,17 @@ export function apiSend<T>(
     method,
     body: body === undefined ? undefined : JSON.stringify(body),
   })
+}
+
+export function apiLogin(username: string, password: string) {
+  const body = new URLSearchParams({ username, password })
+  return request<StaffSession>('/api/auth/login', {
+    method: 'POST',
+    body: body.toString(),
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+  })
+}
+
+export function apiLogout() {
+  return request<void>('/api/auth/logout', { method: 'POST' })
 }

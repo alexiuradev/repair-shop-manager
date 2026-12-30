@@ -34,12 +34,12 @@ Build a focused management system for a small independent vehicle repair shop. S
 
 **Done when:** a job can move from intake through approval and repair to completion, with its estimate history intact.
 
-### Phase 3 — Shop dashboard (in progress)
+### Phase 3 — Shop dashboard (complete)
 
 - [x] Build a React and TypeScript application
 - [x] Show active jobs, status, vehicle, and next action
 - [x] Add customer, vehicle, and job search/detail screens
-- [ ] Add authentication and shop-staff roles
+- [x] Add authentication and shop-staff roles
 - [x] Add frontend tests and a responsive layout
 
 **Done when:** shop staff can complete the core workflow from the browser.
