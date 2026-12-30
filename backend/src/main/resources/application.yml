@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: repair-shop-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/repair_shop}
+    username: ${DB_USERNAME:repair_shop}
+    password: ${DB_PASSWORD:repair_shop_dev}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

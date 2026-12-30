@@ -1,0 +1,55 @@
+# Repair Shop Manager
+
+A portfolio project for managing the day-to-day work of an independent vehicle repair shop. The goal is to build a useful, end-to-end product—not just a collection of CRUD endpoints.
+
+## Planned features
+
+- Manage customers and their vehicles
+- Open repair jobs, record symptoms and diagnostics, and track job status
+- Prepare estimates for labor and parts
+- Give shop staff a dashboard to find and update work
+- Keep customers informed about approvals and repair progress
+
+## Technology
+
+- **Backend:** Java 21, Spring Boot, Spring Data JPA, PostgreSQL, Flyway
+- **Frontend:** React and TypeScript (planned)
+- **Mobile:** Flutter (optional later phase)
+- **Local development:** Docker Compose
+- **CI:** GitHub Actions
+
+The first release focuses on the backend and shop workflow. Authentication, customer-facing features, and the Flutter app will be added in later phases.
+
+## Run locally
+
+Requirements: Java 21+, Maven 3.9+, and Docker Compose.
+
+Start PostgreSQL:
+
+```bash
+docker compose up -d db
+```
+
+Start the backend:
+
+```bash
+mvn -f backend/pom.xml spring-boot:run
+```
+
+The API runs at <http://localhost:8080>. Check its status at <http://localhost:8080/api/health>.
+
+Run backend checks:
+
+```bash
+mvn -f backend/pom.xml verify
+```
+
+PostgreSQL development settings can be overridden with `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`. Compose's default credentials are for local development only.
+
+## Project plan
+
+See [PLAN.md](PLAN.md) for the phases, goals, and completion criteria.
+
+## Project status
+
+**Phase 0 — Foundation:** Spring Boot API scaffold, PostgreSQL for local development, health endpoint, and CI workflow.
