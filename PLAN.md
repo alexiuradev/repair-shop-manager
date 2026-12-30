@@ -53,15 +53,15 @@ Build a focused management system for a small independent vehicle repair shop. S
 
 **Done when:** customers can receive timely updates without staff manually composing each message.
 
-### Phase 5 — Deployment and portfolio polish
+### Phase 5 — Deployment and portfolio polish (in progress)
 
-- [ ] Add production-ready configuration and deployment instructions
-- [ ] Add realistic demo data and screenshots
+- [x] Add production configuration, container builds, and deployment instructions
+- [x] Add realistic seeded demo data and portfolio screenshots
 - [ ] Publish a live demo where practical
-- [ ] Document architecture, trade-offs, and API examples
-- [ ] Review accessibility, security, and operational behavior
+- [x] Document architecture, trade-offs, and API examples
+- [x] Review accessibility, security, and operational behavior
 
-**Done when:** a prospective client can understand the project, try the demo, and see how to run it.
+**Done when:** a prospective client can understand the project, try the demo, and see how to run it. Public hosting remains dependent on a domain, server, and external service credentials.
 
 ### Optional Phase 6 — Flutter companion app
 

@@ -127,7 +127,7 @@ public class VehicleService {
     }
 
     private static String normalizeSearch(String search) {
-        return search == null || search.isBlank() ? null : search.trim();
+        return search == null || search.isBlank() ? "" : search.trim();
     }
 
     private static VehicleResponse toResponse(Vehicle vehicle) {

@@ -17,7 +17,7 @@ public interface RepairJobRepository extends JpaRepository<RepairJob, Long> {
             where (:status is null or job.status = :status)
                 and (:customerId is null or job.customer.id = :customerId)
                 and (:vehicleId is null or job.vehicle.id = :vehicleId)
-                and (:search is null
+                and (:search = ''
                     or lower(job.reportedSymptoms) like lower(concat('%', :search, '%'))
                     or lower(coalesce(job.diagnostics, '')) like lower(concat('%', :search, '%'))
                     or lower(job.customer.fullName) like lower(concat('%', :search, '%'))

@@ -168,7 +168,9 @@ describe('shop dashboard', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Search repair jobs' }), {
       target: { value: 'brake' },
     })
-    fireEvent.click(await screen.findByRole('button', { name: /JOB-0042/ }))
+    const trigger = await screen.findByRole('button', { name: /JOB-0042/ })
+    trigger.focus()
+    fireEvent.click(trigger)
 
     await waitFor(() => {
       expect(screen.getByRole('dialog', { name: 'Job #0042' })).toBeInTheDocument()
@@ -176,6 +178,19 @@ describe('shop dashboard', () => {
     const panel = screen.getByRole('dialog', { name: 'Job #0042' })
     expect(within(panel).getByText('Front pads are worn')).toBeInTheDocument()
     expect(within(panel).getByText('In progress')).toBeInTheDocument()
+
+    const closeButton = within(panel).getByRole('button', { name: 'Close details' })
+    expect(closeButton).toHaveFocus()
+    const focusable = panel.querySelectorAll<HTMLElement>(
+      'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])',
+    )
+    fireEvent.keyDown(closeButton, { key: 'Tab', shiftKey: true })
+    expect(focusable.item(focusable.length - 1)).toHaveFocus()
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Job #0042' })).not.toBeInTheDocument()
+    })
+    expect(trigger).toHaveFocus()
   })
 
   it('requires staff sign-in before showing the dashboard', async () => {

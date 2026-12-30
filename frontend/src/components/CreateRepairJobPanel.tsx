@@ -1,9 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
 import { apiSend } from '../api/client'
 import type { Customer, PageResponse, RepairJob, Vehicle } from '../api/types'
 import { ErrorState, LoadingState } from './PageStates'
 import { useApi } from '../hooks/useApi'
+import { useDialogAccessibility } from '../hooks/useDialogAccessibility'
 
 export function CreateRepairJobPanel({
   onClose,
@@ -28,13 +29,7 @@ export function CreateRepairJobPanel({
       retryToken,
     )
 
-  useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [onClose])
+  const dialogRef = useDialogAccessibility(onClose)
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -57,13 +52,13 @@ export function CreateRepairJobPanel({
   return (
     <div className="drawer-layer">
       <button aria-label="Close new repair job form" className="drawer-backdrop" onClick={onClose} type="button" />
-      <aside aria-label="New repair job" aria-modal="true" className="detail-panel" role="dialog">
+      <aside aria-labelledby="new-repair-job-title" aria-modal="true" className="detail-panel" ref={dialogRef} role="dialog">
         <header className="detail-panel-header">
           <div>
             <span className="eyebrow">VEHICLE INTAKE</span>
-            <h2>Open a repair job</h2>
+            <h2 id="new-repair-job-title">Open a repair job</h2>
           </div>
-          <button aria-label="Close new repair job form" className="icon-button" onClick={onClose} type="button">
+          <button aria-label="Close new repair job form" className="icon-button" data-dialog-close onClick={onClose} type="button">
             <X size={19} />
           </button>
         </header>

@@ -79,7 +79,7 @@ public class RepairJobService {
         if (vehicleId != null && !vehicleRepository.existsById(vehicleId)) {
             throw new ResourceNotFoundException("Vehicle " + vehicleId + " was not found.");
         }
-        return repairJobRepository.search(status, customerId, vehicleId, normalizeOptional(search), pageable)
+        return repairJobRepository.search(status, customerId, vehicleId, normalizeSearch(search), pageable)
                 .map(RepairJobService::toResponse);
     }
 
@@ -143,6 +143,10 @@ public class RepairJobService {
 
     private static String normalizeOptional(String value) {
         return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private static String normalizeSearch(String search) {
+        return search == null || search.isBlank() ? "" : search.trim();
     }
 
     private static RepairJobResponse toResponse(RepairJob job) {

@@ -24,9 +24,11 @@ public class NotificationDeliveryConfiguration {
     @ConditionalOnProperty(name = "app.notifications.delivery", havingValue = "smtp")
     NotificationSender smtpNotificationSender(
             JavaMailSender javaMailSender,
+            @Value("${spring.mail.host:}") String host,
             @Value("${app.notifications.from:}") String from) {
-        if (from.isBlank()) {
-            throw new IllegalStateException("Configure NOTIFICATION_FROM when SMTP delivery is enabled.");
+        if (host.isBlank() || from.isBlank()) {
+            throw new IllegalStateException(
+                    "Configure SMTP_HOST and NOTIFICATION_FROM when SMTP delivery is enabled.");
         }
         return new SmtpNotificationSender(javaMailSender, from);
     }

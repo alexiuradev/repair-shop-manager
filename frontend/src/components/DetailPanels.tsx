@@ -15,6 +15,7 @@ import { formatDate } from '../utils/formatDate'
 import { ErrorState, EmptyState, LoadingState } from './PageStates'
 import { StatusBadge } from './StatusBadge'
 import { useApi } from '../hooks/useApi'
+import { useDialogAccessibility } from '../hooks/useDialogAccessibility'
 
 function DetailPanel({
   title,
@@ -25,13 +26,7 @@ function DetailPanel({
   onClose: () => void
   children: ReactNode
 }) {
-  useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [onClose])
+  const dialogRef = useDialogAccessibility(onClose)
 
   return (
     <>
@@ -41,13 +36,13 @@ function DetailPanel({
         onClick={onClose}
         type="button"
       />
-      <aside aria-label={title} aria-modal="true" className="detail-panel" role="dialog">
+      <aside aria-labelledby="detail-panel-title" aria-modal="true" className="detail-panel" ref={dialogRef} role="dialog">
         <header className="detail-panel-header">
           <div>
             <span className="eyebrow">RECORD DETAILS</span>
-            <h2>{title}</h2>
+            <h2 id="detail-panel-title">{title}</h2>
           </div>
-          <button aria-label="Close details" className="icon-button" onClick={onClose} type="button">
+          <button aria-label="Close details" className="icon-button" data-dialog-close onClick={onClose} type="button">
             <X size={20} />
           </button>
         </header>

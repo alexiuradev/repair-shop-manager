@@ -1,0 +1,5 @@
+app:
+  notifications:
+    delivery: log
+  customer-portal:
+    base-url: ${CUSTOMER_PORTAL_BASE_URL:http://localhost/track/}

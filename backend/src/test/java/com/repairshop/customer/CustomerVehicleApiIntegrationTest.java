@@ -78,6 +78,10 @@ class CustomerVehicleApiIntegrationTest {
                 .getContentAsString();
         long customerId = objectMapper.readTree(response).get("id").asLong();
 
+        mockMvc.perform(get("/api/customers"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(customerId));
+
         mockMvc.perform(get("/api/customers").param("search", "alex@EXAMPLE"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(customerId));
@@ -165,6 +169,10 @@ class CustomerVehicleApiIntegrationTest {
                 .getContentAsString();
         JsonNode vehicle = objectMapper.readTree(vehicleResponse);
         long vehicleId = vehicle.get("id").asLong();
+
+        mockMvc.perform(get("/api/vehicles"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(vehicleId));
 
         mockMvc.perform(get("/api/vehicles").param("search", "abc123").param("customerId", "" + customerId))
                 .andExpect(status().isOk())

@@ -15,7 +15,7 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
 
     @Query("""
             select c from Customer c
-            where (:search is null
+            where (:search = ''
                 or lower(c.fullName) like lower(concat('%', :search, '%'))
                 or lower(coalesce(c.email, '')) like lower(concat('%', :search, '%'))
                 or lower(coalesce(c.phone, '')) like lower(concat('%', :search, '%')))

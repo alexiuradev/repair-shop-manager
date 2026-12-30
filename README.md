@@ -20,7 +20,7 @@ A portfolio project for managing the day-to-day work of an independent vehicle r
 - **Local development:** Docker Compose
 - **CI:** GitHub Actions
 
-The shop dashboard uses staff sign-in and role-based API protection. Phase 4 adds appointment notifications and a token-protected customer repair-status portal. The project remains a development preview; review the deployment and security checklist in Phase 5 before exposing it publicly.
+The shop dashboard uses staff sign-in and role-based API protection. Phase 4 adds appointment notifications and a token-protected customer repair-status portal. See [deployment](docs/DEPLOYMENT.md), [architecture](docs/ARCHITECTURE.md), and [accessibility/security notes](docs/ACCESSIBILITY.md) before using real customer data.
 
 ## Run locally
 
@@ -31,6 +31,8 @@ Start PostgreSQL:
 ```bash
 docker compose up -d db
 ```
+
+To run the full-stack seeded demo in containers instead, copy `.env.example` to `.env`, change the example passwords, then follow [the demo instructions](docs/DEPLOYMENT.md#local-full-stack-demo).
 
 Configure the initial shop owner before starting the backend. Choose a unique password of at least 12 characters; the account is created only if that username does not already exist.
 
@@ -96,6 +98,16 @@ See [PLAN.md](PLAN.md) for the phases, goals, and completion criteria.
 ## Project status
 
 **Phase 4 — Customer updates and scheduling (complete):** staff can schedule drop-offs, check vehicles in, and send customer updates through a retryable outbox. Customers can follow a secure repair link and approve or decline the latest estimate.
+
+**Phase 5 — Deployment and portfolio polish (in progress):** Docker-based local demo and single-host HTTPS deployment are documented; live public hosting still requires a domain, server, SMTP account, and off-site database backups.
+
+## Screenshots
+
+The screenshots use synthetic data from the local demo profile.
+
+![Pitlane workshop dashboard](docs/images/workshop-dashboard.png)
+
+![Customer repair tracking portal](docs/images/customer-tracking.png)
 
 ## Customer and vehicle API
 

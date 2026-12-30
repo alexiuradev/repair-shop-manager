@@ -24,7 +24,7 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
     @EntityGraph(attributePaths = "customer")
     @Query("""
             select v from Vehicle v
-            where (:search is null
+            where (:search = ''
                 or lower(v.licensePlate) like lower(concat('%', :search, '%'))
                 or lower(coalesce(v.vin, '')) like lower(concat('%', :search, '%')))
                 and (:customerId is null or v.customer.id = :customerId)
